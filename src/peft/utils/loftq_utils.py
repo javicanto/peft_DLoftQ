@@ -256,32 +256,31 @@ def loftq_init(
         # Decompose the residual by SVD
         output = _low_rank_decomposition(res, reduced_rank=reduced_rank)
         L, R, reduced_rank = output["L"], output["R"], output["reduced_rank"]
-
-        if dynamic_quantization:
-            S = output["S"]
-            # S is sorted in descending order, so S[0] is the largest singular value and S[-1] is the smallest
-            S_max = S[0]
-            print(f"Iteration {i+1}/{num_iter} - Residual singular value máx: {S_max:.4f}")
-            if S_max > eigen_threshold:
-                logging.info(
-                    f"Large residual detected (max_residual={S_max:.2f} > threshold={eigen_threshold}). "
-                    f"Increasing quantization precision to {fallback_bits} bits."
-                )
-                clear_device_cache()
-                
-                return loftq_init(
-                    weight=weight, 
-                    num_bits=fallback_bits, 
-                    reduced_rank=reduced_rank, 
-                    num_iter=num_iter, 
-                    dynamic_quantization=False
-                )
             
         # don't prepare the residual if we're at the end
         if i + 1 == num_iter:
             break
 
         res = weight - torch.mm(L, R)
+    if dynamic_quantization:
+        S = output["S"]
+        # S is sorted in descending order, so S[0] is the largest singular value and S[-1] is the smallest
+        S_max = (S[0]+S[-1])/2
+        print(f"Iteration {i+1}/{num_iter} - Residual singular value máx: {S_max:.4f}")
+        if S_max > eigen_threshold:
+            logging.info(
+                f"Large residual detected (max_residual={S_max:.2f} > threshold={eigen_threshold}). "
+                f"Increasing quantization precision to {fallback_bits} bits."
+            )
+            clear_device_cache()
+            
+            return loftq_init(
+                weight=weight, 
+                num_bits=fallback_bits, 
+                reduced_rank=reduced_rank, 
+                num_iter=num_iter, 
+                dynamic_quantization=False
+            )
 
     lora_A, lora_B = R, L
 
