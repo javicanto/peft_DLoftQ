@@ -80,6 +80,11 @@ class LoftQConfig:
         default=8, 
         metadata={"help": "Precision to use (8 bits) if the residual exceeds the threshold."}
     )
+    quant_cuality: str = field(
+        default="radius",
+        metadata={"help": "Method to mesure quality of quantization. Options: 'radius', 'mean', 'frobenius'."}
+    )
+
 
 @dataclass
 class ArrowConfig:

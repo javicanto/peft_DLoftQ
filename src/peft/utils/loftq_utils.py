@@ -205,7 +205,8 @@ def loftq_init(
     num_iter=1,
     dynamic_quantization: bool = False,
     eigen_threshold: float = 1e4,
-    fallback_bits: int = 8
+    fallback_bits: int = 8,
+    quant_cuality: str = "radius"
 ):
     if is_bnb_available():
         import bitsandbytes as bnb
@@ -265,7 +266,13 @@ def loftq_init(
     if dynamic_quantization:
         S = output["S"]
         # S is sorted in descending order, so S[0] is the largest singular value and S[-1] is the smallest
-        S_max = (S[0]+S[-1])/2
+        if quant_cuality == "radius":
+            S_max = S[0]
+        elif quant_cuality == "mean":
+            S_max = (S[0]+S[-1])/2
+        elif quant_cuality == "frobenius":
+            import math
+            S_max = math.sqrt(sum(S**2))
         print(f"Iteration {i+1}/{num_iter} - Residual singular value máx: {S_max:.4f}")
         if S_max > eigen_threshold:
             logging.info(

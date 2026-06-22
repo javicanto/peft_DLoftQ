@@ -485,6 +485,7 @@ class LoraLayer(BaseTunerLayer):
             "dynamic_quantization": config.loftq_config.get("dynamic_quantization", False),
             "eigen_threshold": config.loftq_config.get("eigen_threshold", 1e4),
             "fallback_bits": config.loftq_config.get("fallback_bits", 8),
+            "quant_cuality": config.loftq_config.get("quant_cuality", "radius"),
         }
 
         qweight, lora_A, lora_B = loftq_init(weight, **kwargs)
